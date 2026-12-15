@@ -354,3 +354,101 @@
     },
   };
 })();
+
+// Extra keyboard controls share the existing sound and pause buttons.
+(() => {
+  document.addEventListener('keydown', event => {
+    const key = event.key.toLowerCase();
+    if (key !== 'm' && key !== 'p') return;
+    if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.isComposing) return;
+    if (document.getElementById('help-dialog')?.open) return;
+    const target = document.activeElement;
+    if (target && (target.matches('input, textarea, select') || target.isContentEditable)) return;
+    const button = document.getElementById(key === 'm' ? 'sound-button' : 'pause-button');
+    if (!button || button.disabled) return;
+    event.preventDefault();
+    button.click();
+  });
+})();
+
+// Pause an active postcard when it leaves view; returning restores only the title.
+(() => {
+  const originalTitle = document.title;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      const state = window.QuietHours?.state;
+      const pauseButton = document.getElementById('pause-button');
+      if (state?.started && !state.complete && !state.paused && pauseButton && !pauseButton.disabled) {
+        pauseButton.click();
+        document.title = 'Paused — The Quiet Hours';
+      }
+    } else {
+      document.title = originalTitle;
+    }
+  });
+})();
+
+// Keep picture double-clicks from submitting two guesses while preserving one intentional guess.
+(() => {
+  document.querySelectorAll('.picture').forEach(picture => {
+    picture.addEventListener('dblclick', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      picture.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    });
+  });
+})();
+
+// Reflect completion in the browser title once the existing completion status updates.
+(() => {
+  const completion = document.getElementById('completion');
+  if (!completion) return;
+  const originalTitle = document.title;
+  let titleTimer;
+  const announceCompletion = () => {
+    if (!window.QuietHours?.state?.complete) return;
+    clearTimeout(titleTimer);
+    titleTimer = setTimeout(() => {
+      if (window.QuietHours?.state?.complete) {
+        document.title = 'Level complete — The Quiet Hours';
+      }
+    }, 800);
+  };
+  const observer = new MutationObserver(announceCompletion);
+  observer.observe(completion, { childList: true, subtree: true, characterData: true, attributes: true });
+  announceCompletion();
+  window.addEventListener('beforeunload', () => {
+    observer.disconnect();
+    clearTimeout(titleTimer);
+    document.title = originalTitle;
+  }, { once: true });
+})();
+
+// Fullscreen toggle: press F to enter or leave fullscreen while playing.
+(() => {
+  'use strict';
+  document.addEventListener('keydown', (event) => {
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key.toLowerCase() !== 'f') return;
+    const target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+  });
+})();
+
+// Help shortcut: press ? (Shift+/) to open the help dialog, same as the help button.
+(() => {
+  'use strict';
+  document.addEventListener('keydown', (event) => {
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key !== '?') return;
+    const target = event.target;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    const helpButton = document.getElementById('help-button');
+    if (helpButton) helpButton.click();
+  });
+})();
