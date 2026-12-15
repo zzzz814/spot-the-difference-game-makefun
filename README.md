@@ -12,7 +12,7 @@ An original, unhurried spot-the-difference game about noticing the small things.
 
 Click a difference in either picture. A matching animated ring appears on both, a soft synthesized chime plays, and the found / remaining counter updates. Find all eight to earn one to three stars and continue to the next scene. Finish all three for the campaign celebration.
 
-Each discovery earns **100 points**. There are three hints per scene; each pulses an unfound difference and costs **40 points**. A miss adds **5 seconds** and costs **25 points**; the score never falls below zero. Completing a scene earns a bonus. Earn **three stars** by finishing within **180 seconds**, with at most **two misses** and **one hint**. The timer tracks your progress without ending the game. Use **Pause**, **Sound**, and **Restart** in the header whenever needed.
+Each discovery earns **100 points**, and completing a scene adds **200 points**. There are three hints per scene; each pulses an unfound region on both pictures, costs **40 points**, and has a **3.5-second cooldown**. A miss adds **5 seconds** and costs **25 points**. Costs can temporarily take your score below zero. Earn **three stars** with no hints and at most **two misses**, regardless of time. One hint or three to five misses allows at most two stars; two or more hints or six misses leaves one. The HUD previews the rating, and the final celebration shows collection totals out of nine stars. Use **Pause**, **Sound**, and **Restart** in the header whenever needed.
 
 | Control | Action |
 | --- | --- |
