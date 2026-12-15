@@ -87,11 +87,19 @@
   function updateHintButton() {
     const cooldown = hintCooldown();
     const button = $('hint-button');
-    button.disabled = state.hintsLeft === 0 || state.complete || state.paused || cooldown > 0;
-    button.classList.toggle('cooling-down', cooldown > 0);
-    button.querySelector('span').textContent = cooldown ? 'Ready in ' + cooldown + 's' : state.hintsLeft ? 'Hint · −40' : 'No hints left';
-    button.setAttribute('aria-label', 'Hint, costs 40 points. ' + state.hintsLeft + ' remaining.' + (cooldown ? ' Ready in ' + cooldown + ' seconds.' : ''));
+    const wasCoolingDown = button.classList.contains('cooling-down');
+    const canOfferHint = state.hintsLeft > 0 && !state.complete;
+    const coolingDown = canOfferHint && cooldown > 0;
+    const label = state.complete ? 'Postcard done' : !state.hintsLeft ? 'No hints left'
+      : state.paused ? 'Hints paused' : coolingDown ? 'Ready in ' + cooldown + 's' : 'Hint · −40';
+    button.disabled = !canOfferHint || state.paused || coolingDown;
+    button.classList.toggle('cooling-down', coolingDown);
+    button.querySelector('span').textContent = label;
+    button.setAttribute('aria-label', label + '. ' + state.hintsLeft + ' hints remaining. Each costs 40 points.');
     button.title = 'A hint in both pictures costs 40 points; wait 3.5 seconds between hints.';
+    if (wasCoolingDown && !coolingDown && canOfferHint && !state.paused) {
+      $('announcer').textContent = 'Hint ready. ' + state.hintsLeft + ' hints remaining; each costs 40 points.';
+    }
   }
   function updateHUD() {
     $('found-count').textContent = state.found.size;
@@ -157,7 +165,12 @@
     });
     renderJourney(); updateHUD(); updateReticle(); previousFrame = performance.now(); displayedSecond = -1;
     message((index === 0 ? 'Settle in. Click a difference in either picture to begin. ' : 'A new little world. Eight more reasons to look closely. ') + progressSummary());
-    if (options.focus) canvases[0].focus({ preventScroll: true });
+    if (options.focus) {
+      // Restarting an already focused canvas does not fire another focus event.
+      state.reticle.visible = true; state.reticle.keyboard = true;
+      canvases[0].focus({ preventScroll: true });
+      updateReticle();
+    }
   }
   function finishLevel(silent = false) {
     state.complete = true; clearHint();
