@@ -1,0 +1,38 @@
+[
+    {
+        "name":  "1-cover.jpg",
+        "query":  "?shot=cover",
+        "viewport":  {
+                         "width":  1600,
+                         "height":  900
+                     },
+        "description":  "The sleepy harbor: 3 of 8 differences found; 5 remaining, with markers on both pictures."
+    },
+    {
+        "name":  "2-play.jpg",
+        "query":  "?shot=play",
+        "viewport":  {
+                         "width":  1600,
+                         "height":  900
+                     },
+        "description":  "The sleepy harbor: 5 of 8 differences found; 3 remaining."
+    },
+    {
+        "name":  "3-level2.jpg",
+        "query":  "?shot=level2",
+        "viewport":  {
+                         "width":  1600,
+                         "height":  900
+                     },
+        "description":  "The glasshouse: 2 of 8 differences found; 6 remaining."
+    },
+    {
+        "name":  "4-win.jpg",
+        "query":  "?shot=win",
+        "viewport":  {
+                         "width":  1600,
+                         "height":  900
+                     },
+        "description":  "All three scenes completed through real game state; campaign results and stars."
+    }
+]
