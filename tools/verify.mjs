@@ -97,6 +97,8 @@ async function launch() {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
+  // Animation assertions and portfolio captures use a consistent motion preference.
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await viewport(1600, 900);
 }
 
